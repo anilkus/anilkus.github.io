@@ -36,7 +36,7 @@ Bu, çalışmalarımı, projelerimi ve iletişim bilgilerini paylaşmak için ol
 
 GitHub Pages üzerinde barındırılan basit bir statik web sitesidir ve portföyümü temiz ve profesyonel bir şekilde sunmak için tasarlanmıştır.
 
-### Özellikler
+### Ozellikler
 - Kişisel portföy sayfası
 - Basit ve hafif yapı
 - Kolay bakım ve güncelleme
