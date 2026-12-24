@@ -194,6 +194,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 0}
 .collab .send:hover{transform:translateY(-2px)}
 .collab .send:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .collab .note{font-size:.82rem}
+.collab .note .chip{display:inline-block;margin:8px 8px 0 0;font-size:.8rem;text-decoration:none}
 @media (max-width:820px){.collab{grid-template-columns:1fr;padding:24px}.collab .row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.collab .send,.chip{transition:none}}
 
@@ -467,9 +468,22 @@ document.getElementById('year').textContent=new Date().getFullYear();
     lines.push('','Best regards,',f.name.value.trim());
     if(f.aff.value.trim())lines.push(f.aff.value.trim());
     lines.push(f.email.value.trim());
-    var url='mailto:anil.kus@bozok.edu.tr?subject='+encodeURIComponent('Collaboration: '+f.type.value)+'&body='+encodeURIComponent(lines.join('\r\n'));
-    note.textContent='Opening your email app. If nothing opens, write to anil.kus@bozok.edu.tr.';
-    window.location.href=url;
+    var to='anil.kus@bozok.edu.tr',subj='Collaboration: '+f.type.value,body=lines.join('\r\n');
+    var q='subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+    note.textContent='';
+    note.appendChild(document.createTextNode('If your email app did not open, send it another way: '));
+    function opt(label,href){var a=document.createElement('a');a.className='chip';a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener';note.appendChild(a)}
+    opt('Gmail','https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body));
+    opt('Outlook','https://outlook.live.com/mail/0/deeplink/compose?to='+to+'&'+q);
+    var cp=document.createElement('button');cp.type='button';cp.className='chip';cp.textContent='Copy message';
+    cp.addEventListener('click',function(){
+      var text='To: '+to+'\r\nSubject: '+subj+'\r\n\r\n'+body;
+      function done(){cp.textContent='Copied. Paste it into an email to '+to}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){window.prompt('Copy this message:',text)})}
+      else{window.prompt('Copy this message:',text)}
+    });
+    note.appendChild(cp);
+    window.location.href='mailto:'+to+'?'+q;
   });
 })();
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
