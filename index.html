@@ -198,6 +198,26 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 0}
 @media (max-width:820px){.collab{grid-template-columns:1fr;padding:24px}.collab .row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.collab .send,.chip{transition:none}}
 
+/* quotes */
+.quote{position:relative;padding:34px 38px 26px}
+.quote::before{content:"\201C";position:absolute;left:20px;top:2px;font:700 5rem/1 Sora,sans-serif;color:var(--accent);opacity:.3}
+.q-list{display:grid}
+.q-item{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.q-item.on{opacity:1;visibility:visible}
+.q-text{font-family:Sora,Inter,sans-serif;font-size:clamp(1.05rem,2.1vw,1.3rem);line-height:1.55;max-width:62ch}
+.q-orig{color:var(--muted);font-style:italic;font-size:.9rem;margin-top:12px;max-width:70ch}
+.q-by{margin-top:18px;font-weight:600}
+.q-src{color:var(--muted);font-size:.85rem}
+.q-nav{display:flex;align-items:center;gap:10px;margin-top:22px}
+.q-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.q-btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.q-btn:focus-visible,.q-dot:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.q-dots{display:flex;gap:8px;margin-left:6px}
+.q-dot{width:10px;height:10px;border-radius:50%;border:0;background:var(--line);cursor:pointer;padding:0}
+.q-dot.on{background:var(--accent)}
+@media (max-width:720px){.quote{padding:30px 22px 22px}}
+@media (prefers-reduced-motion:reduce){.q-item{transition:none}}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .blob,.track,.typed .caret,.live i{animation:none}
@@ -265,6 +285,41 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 0}
     <h2>About</h2>
     <p class="lead">I work on making language models measurable, explainable and trustworthy, with a focus on Turkish and clinical text. I head the Computer Technologies Department at Boğazlıyan Vocational School and co-founded SmartLab Technology Center in collaboration with Zorbalama.</p>
     <p class="lead" style="margin-top:14px">My research asks how far we can trust the scores that judge language models. I build evaluation methods for Turkish and other lower-resource languages, study when LLM judges agree with human judgment, and test how well explanations and judges hold up under attack. Next, I want to take this into clinical and multilingual settings, where a wrong or hallucinated output has a real cost.</p>
+  </section>
+
+  <section class="block reveal" id="quotes">
+    <h2>Words That Guide My Work</h2>
+    <div class="card quote" id="quotebox" aria-roledescription="carousel" aria-label="Quotes">
+      <div class="q-list" aria-live="off">
+        <figure class="q-item on">
+          <blockquote class="q-text">The Turkish language is among the richest of languages, provided it is cultivated with awareness.</blockquote>
+          <p class="q-orig">Türk dili dillerin en zenginlerindendir; yeter ki bu dil şuurla işlensin.</p>
+          <figcaption><div class="q-by">Mustafa Kemal Atatürk</div><div class="q-src">Handwritten note in Sadri Maksudi Arsal's "Türk Dili İçin", 2 September 1930</div></figcaption>
+        </figure>
+        <figure class="q-item">
+          <blockquote class="q-text">There is no need for a diabolical intelligence to understand these machines, one of the wonders of our time. Sound reason alone is enough.</blockquote>
+          <p class="q-orig">Görülüyor ki zamanımızın harikalarından biri olan bu makinelerin anlaşılması için şeytanî bir zekaya ihtiyaç yoktur. Sadece akl-ı selim kâfidir.</p>
+          <figcaption><div class="q-by">Cahit Arf</div><div class="q-src">"Can a Machine Think, and How?", public lecture, Erzurum, 1959</div></figcaption>
+        </figure>
+        <figure class="q-item">
+          <blockquote class="q-text">We can only see a short distance ahead, but we can see plenty there that needs to be done.</blockquote>
+          <figcaption><div class="q-by">Alan Turing</div><div class="q-src">"Computing Machinery and Intelligence", Mind, 1950</div></figcaption>
+        </figure>
+        <figure class="q-item">
+          <blockquote class="q-text">Every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it.</blockquote>
+          <figcaption><div class="q-by">John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon</div><div class="q-src">Proposal for the Dartmouth Summer Research Project on Artificial Intelligence, 1955</div></figcaption>
+        </figure>
+        <figure class="q-item">
+          <blockquote class="q-text">The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.</blockquote>
+          <figcaption><div class="q-by">Ada Lovelace</div><div class="q-src">Notes upon Menabrea's "Sketch of the Analytical Engine", 1843</div></figcaption>
+        </figure>
+      </div>
+      <div class="q-nav">
+        <button class="q-btn" type="button" id="qprev" aria-label="Previous quote">&#8592;</button>
+        <button class="q-btn" type="button" id="qnext" aria-label="Next quote">&#8594;</button>
+        <div class="q-dots" id="qdots"></div>
+      </div>
+    </div>
   </section>
 
   <section class="block reveal" id="visiting">
@@ -487,6 +542,27 @@ document.getElementById('year').textContent=new Date().getFullYear();
     window.location.href='mailto:'+to+'?'+q;
   });
 })();
+(function(){
+  var items=document.querySelectorAll('#quotebox .q-item'),dotsBox=document.getElementById('qdots'),box=document.getElementById('quotebox');
+  var cur=0,timer=null,dots=[];
+  items.forEach(function(_,i){
+    var d=document.createElement('button');d.type='button';d.className='q-dot'+(i===0?' on':'');d.setAttribute('aria-label','Quote '+(i+1));
+    d.addEventListener('click',function(){go(i);restart()});dotsBox.appendChild(d);dots.push(d);
+  });
+  function go(n){
+    cur=(n+items.length)%items.length;
+    items.forEach(function(el,i){el.classList.toggle('on',i===cur)});
+    dots.forEach(function(el,i){el.classList.toggle('on',i===cur)});
+  }
+  function restart(){clearInterval(timer);if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go(cur+1)},9000)}
+  document.getElementById('qprev').addEventListener('click',function(){go(cur-1);restart()});
+  document.getElementById('qnext').addEventListener('click',function(){go(cur+1);restart()});
+  box.addEventListener('mouseenter',function(){clearInterval(timer)});
+  box.addEventListener('mouseleave',restart);
+  box.addEventListener('focusin',function(){clearInterval(timer)});
+  restart();
+})();
+
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 var nav=document.getElementById('nav');
